@@ -2,20 +2,19 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <title>Sankey 流向圖編輯器 (D3)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>Sankey 流向圖編輯器</title>
+  <!-- 編輯器本身用本地 vendor（離線可用）；產出的「D3 嵌入代碼」與「Mermaid 原始碼＋CDN」仍走 jsdelivr，因為貼進報告後不會有 vendor/ -->
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"></script>
+  <script src="/sankey/_shared.js"></script>
   <style>
-    :root{--c-canvas:#fff;--c-ink:#0a0a0a;--c-accent:#d1591f;--c-accent-deep:#a94515;--c-accent-soft:rgba(209,89,31,.08)}
+    :root{--c-canvas:#fff;--c-ink:#111111;--c-sub:#6b6b6b;--c-line:#e4e4e4;--c-accent:#111111;--c-accent-deep:#b3261e;--c-accent-soft:rgba(17,17,17,.06)}
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
     body {
       display: flex; flex-direction: column;
-      font-family: 'Orchid','Noto Serif TC','PMingLiU',serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
       color: var(--c-ink); background: var(--c-canvas);
       -webkit-font-smoothing: antialiased;
     }
@@ -129,6 +128,24 @@
       font-size: 12.5px; color: var(--c-ink); box-shadow: 0 4px 14px rgba(0,0,0,.08);
       font-family: inherit; max-width: 320px;
     }
+
+    /* chart-tools 共用元件（_shared.css 不整份載入：它的全域 label/input 規則會打亂上面的編輯表格） */
+    .back-link { font-size: 11.5px; color: var(--c-sub); text-decoration: none; margin-right: 6px; white-space: nowrap; }
+    .back-link:hover { color: var(--c-ink); }
+    #panel-tools .section { margin-bottom: 22px; }
+    #panel-tools .section-title { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--c-sub); margin-bottom: 8px; }
+    #panel-tools textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: Consolas, monospace; font-size: 11.5px; resize: vertical; color: var(--c-ink); }
+    #panel-tools textarea:focus { border-color: var(--c-ink); outline: none; }
+    #panel-tools .btn { padding: 7px 12px; border-radius: 100px; border: 1px solid var(--c-ink); background: var(--c-ink); color: #fff; font-size: 11.5px; cursor: pointer; font-family: inherit; }
+    #panel-tools .btn.ghost { background: #fff; color: var(--c-ink); }
+    #panel-tools .btn.ghost:hover { background: var(--c-ink); color: #fff; }
+    #panel-tools .btn-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    #panel-tools .check-row { display: flex; align-items: center; gap: 7px; font-size: 12px; margin-top: 8px; }
+    #panel-tools .check-row label { margin: 0; }
+    #panel-tools .hint-text { margin-top: 8px; }
+    #panel-tools .hint-text code { background: #f0f0f0; padding: 1px 4px; border-radius: 3px; }
+    #toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(12px); background: var(--c-ink); color: #fff; padding: 9px 18px; border-radius: 20px; font-size: 12.5px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 9999; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
@@ -155,6 +172,7 @@
         <button class="tab-btn" data-tab="links">連結</button>
         <button class="tab-btn" data-tab="json">JSON</button>
         <button class="tab-btn" data-tab="mermaid">Mermaid</button>
+        <button class="tab-btn" data-tab="tools">貼上／配色</button>
       </div>
 
       <div class="tab-panel active" id="panel-nodes">
@@ -204,6 +222,17 @@
         </div>
       </div>
 
+      <div class="tab-panel" id="panel-tools">
+        <div class="section">
+          <div class="section-title">貼上表格</div>
+          <div id="pasteBox"></div>
+        </div>
+        <div class="section">
+          <div class="section-title">配色檢查</div>
+          <div id="colorBox"></div>
+        </div>
+      </div>
+
       <div class="tab-panel" id="panel-mermaid">
         <div class="hint-text">Mermaid sankey-beta 語法，與節點／連結表格雙向同步：改表格會重寫這裡，直接改這裡也會回填表格（可按復原）。Mermaid 的節點名稱不能有中文，所以中文節點在這裡會以 N1、N2… 代號表示，對照記在 <code>%% ct-nodes</code> 註解裡（含顏色），出圖時會換回原文。新增節點時直接寫英文名稱或新代號即可；沒有連結的孤立節點 Mermaid 畫不出來。</div>
         <div id="mmdError"></div>
@@ -214,6 +243,7 @@
   </div>
 
   <div class="toast-container" id="toastContainer"></div>
+  <div id="toast"></div>
 
   <script>
     // ---------- sample data (UK 2050 pathways calculator, GoJS Sankey sample values) ----------
@@ -579,7 +609,7 @@
 
       tooltipEl = document.createElement("div");
       tooltipEl.style.cssText = "position:absolute;pointer-events:none;background:#fff;border:1px solid #ddd;" +
-        "border-radius:4px;padding:6px 10px;font:12px 'Noto Serif TC',serif;color:#0a0a0a;" +
+        "border-radius:4px;padding:6px 10px;font:12px -apple-system,'Segoe UI','Microsoft JhengHei',sans-serif;color:#0a0a0a;" +
         "box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;z-index:10;white-space:pre-line;";
       container.appendChild(tooltipEl);
 
@@ -772,7 +802,7 @@
           .attr("y", function (d) { return d._labelY; })
           .attr("text-anchor", function (d) { return d.x0 < w / 2 ? "start" : "end"; })
           .attr("dominant-baseline", "middle")
-          .style("font", "500 " + FONT_SIZE + "px 'Noto Serif TC', serif")
+          .style("font", "500 " + FONT_SIZE + "px -apple-system, 'Segoe UI', 'Microsoft JhengHei', sans-serif")
           .style("paint-order", "stroke")
           .style("stroke", "#fff")
           .style("stroke-width", "3px")
@@ -817,6 +847,7 @@
       renderLinksTable();
       if (!jsonDirty) syncJsonTextarea();
       mmdRefresh();
+      if (window.ctColorPanel) ctColorPanel.refresh();
       if (!skipPersist && !errors.length) persist();
     }
 
@@ -856,6 +887,7 @@
       if (!node) return;
       pushUndo();
       node[field] = e.target.value;
+      if (window.CT && (field === "color" || field === "label")) CT.rememberColor(node.label || node.id, node.color);
       renderAll();
     });
 
@@ -893,7 +925,7 @@
       pushUndo();
       var id = nextNodeId();
       var label = "節點" + (state.nodes.length + 1);
-      var color = PALETTE[state.nodes.length % PALETTE.length];
+      var color = window.CT ? CT.colorFor(label, state.nodes.length) : PALETTE[state.nodes.length % PALETTE.length];
       state.nodes.push({ id: id, label: label, color: color });
       renderAll();
       focusNewNodeRow(id);
@@ -1277,7 +1309,7 @@
       lines.push('    var svg = d3.select(container).append("svg").attr("width","100%").attr("height","100%").style("display","block");');
       lines.push('    var gMain = svg.append("g");');
       lines.push('    var tooltip = document.createElement("div");');
-      lines.push("    tooltip.style.cssText = \"position:absolute;pointer-events:none;background:#fff;border:1px solid #ddd;border-radius:4px;padding:6px 10px;font:12px 'Noto Serif TC',serif;color:#0a0a0a;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;z-index:10;white-space:pre-line;\";");
+      lines.push("    tooltip.style.cssText = \"position:absolute;pointer-events:none;background:#fff;border:1px solid #ddd;border-radius:4px;padding:6px 10px;font:12px -apple-system,'Segoe UI','Microsoft JhengHei',sans-serif;color:#0a0a0a;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;z-index:10;white-space:pre-line;\";");
       lines.push("    container.appendChild(tooltip);");
       lines.push("    function showTooltip(event, text){");
       lines.push("      var rect = container.getBoundingClientRect();");
@@ -1356,7 +1388,7 @@
       lines.push('          .attr("y", function(d){ return d._labelY; })');
       lines.push('          .attr("text-anchor", function(d){ return d.x0 < w/2 ? "start" : "end"; })');
       lines.push('          .attr("dominant-baseline", "middle")');
-      lines.push('          .style("font", "500 " + fontSize + "px \'Noto Serif TC\', serif")');
+      lines.push('          .style("font", "500 " + fontSize + "px -apple-system, \'Segoe UI\', \'Microsoft JhengHei\', sans-serif")');
       lines.push('          .style("paint-order", "stroke")');
       lines.push('          .style("stroke", "#fff")');
       lines.push('          .style("stroke-width", "3px")');
@@ -1609,7 +1641,7 @@
         var m = meta[name], p = prev[name];
         var n = m ? { id: String(m.id), label: String(m.label), color: m.color || "" }
                   : { id: p ? p.id : name, label: name, color: p ? p.color : "" };
-        if (!n.color) n.color = PALETTE[nodes.length % PALETTE.length];
+        if (!n.color) n.color = window.CT ? CT.colorFor(n.label || n.id, nodes.length) : PALETTE[nodes.length % PALETTE.length];
         nodeIdx[name] = nodes.length; nodes.push(n);
         return n.id;
       }
@@ -1762,6 +1794,62 @@
     renderAll(true);
     updateUndoRedoButtons();
     if (boot.restored) showToast("已還原上次編輯的資料");
+
+    // ---------- chart-tools 共用：貼上表格、配色檢查、收集籃 ----------
+    // 貼上表格：三欄「來源｜目標｜數值」，整份取代目前資料（可按復原）。
+    // 節點依名稱比對：已存在的同名節點保留原 id 與顏色，新節點顏色走跨圖配色記憶。
+    CT.mountPastePanel(document.getElementById("pasteBox"), {
+      placeholder: "來源\t目標\t數值\n總營收\t資料中心\t4,120\n總營收\t遊戲\t2,860",
+      hint: "三欄：<code>來源｜目標｜數值</code>，可直接從 Excel 或 10-Q 表格整塊複製。支援千分位、<code>%</code>、" +
+            "<code>(1,234)</code> 括號負數；數值必須大於 0。套用會<b>取代</b>目前的節點與連結，可按「復原」。",
+      onApply: function (parsed) {
+        var byLabel = {};
+        state.nodes.forEach(function (n) { byLabel[n.label || n.id] = n; });
+        var nodes = [], seen = {}, links = [], used = {};
+        function nodeFor(label) {
+          if (seen[label]) return seen[label];
+          var old = byLabel[label], id = old ? old.id : null;
+          if (!id || used[id]) { var k = 1; do { id = "n" + k++; } while (used[id] || state.nodes.some(function (x) { return x.id === id && x.label !== label; })); }
+          used[id] = true;
+          var n = { id: id, label: label, color: old ? old.color : CT.colorFor(label, nodes.length) };
+          nodes.push(n); seen[label] = n; return n;
+        }
+        for (var i = 0; i < parsed.rows.length; i++) {
+          var r = parsed.rows[i], src = (r.label || "").trim(), tgt = (r.cells[0] || "").trim(), v = r.values[1];
+          if (!src || !tgt) return { error: "第 " + (i + 1) + " 列缺少來源或目標" };
+          if (!(v > 0)) return { error: "第 " + (i + 1) + " 列的數值「" + (r.cells[1] || "") + "」不是正數" };
+          links.push({ source: nodeFor(src).id, target: nodeFor(tgt).id, value: v });
+        }
+        var next = { nodes: nodes, links: links };
+        var errs = validate(next);
+        if (errs.length) return { error: errs.join("；") };
+        pushUndo();
+        state = next;
+        selectedNodeId = null; selectedLinkIdx = null;
+        renderAll();
+      }
+    });
+
+    var ctColorPanel = CT.mountColorPanel(document.getElementById("colorBox"), {
+      getItems: function () { return state.nodes.map(function (n) { return { name: n.label || n.id, color: n.color }; }); },
+      onApplyPrint: function () {
+        pushUndo();
+        state.nodes.forEach(function (n, i) { n.color = CT.palettePrintAt(i); CT.rememberColor(n.label || n.id, n.color); });
+        renderAll();
+      },
+      onReset: function () {
+        pushUndo();
+        state.nodes.forEach(function (n, i) { n.color = CT.colorFor(n.label || n.id, i); });
+        renderAll();
+      }
+    });
+
+    // globe-invest /sankey 的部署版會由 scripts/sync-sankey.ps1 拿掉這顆按鈕（那裡沒有工作台）
+    if (document.getElementById("btnBasket")) document.getElementById("btnBasket").addEventListener("click", function () {
+      var html = engine === "mermaid" ? mmdStaticEmbed() : buildEmbedSnippet(state);
+      if (!html) { showToast("目前沒有可加入的圖"); return; }
+      CT.addToBasket({ title: "Sankey 流向圖（" + state.nodes.length + " 節點）", kind: "sankey-diagram", html: html });
+    });
   </script>
 </body>
 </html>
