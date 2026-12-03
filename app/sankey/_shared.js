@@ -13,6 +13,10 @@
   'use strict';
 
   var SVGNS = 'http://www.w3.org/2000/svg';
+  /* 主視覺（所有圖共用）：灰軸、細線、Consolas＋微軟正黑體、英文大寫 */
+  var FONT = "Consolas, 'Microsoft JhengHei', monospace";
+  var AXIS = '#9ca3af', GRID = '#e5e7eb', TEXT = '#374151';
+  var TEXT_CSS = 'font-family:' + FONT + ';text-transform:uppercase;';
 
   /* ---------- SVG 建構 ----------
    * 一律使用 presentation attribute（fill / font-size / stroke…）而不是 CSS class。
@@ -354,7 +358,7 @@
     clone.setAttribute('xmlns', SVGNS);
     clone.removeAttribute('id');
     clone.removeAttribute('class');
-    clone.setAttribute('style', 'width:100%;height:auto;display:block;');
+    clone.setAttribute('style', 'width:100%;height:auto;display:block;' + TEXT_CSS);
     if (!keepHooks) {
       Array.prototype.forEach.call(clone.querySelectorAll('[data-hit],[data-reveal]'), function (n) {
         n.parentNode.removeChild(n);
@@ -366,7 +370,7 @@
   function buildStaticEmbed(svg, caption) {
     var xml = serializeSvg(svg, false);
     var cap = caption
-      ? '\n  <div style="font-size:12px;color:#666;text-align:center;margin-top:6px;">' +
+      ? '\n  <div style="font-size:12px;color:#666;text-align:center;margin-top:6px;font-family:Consolas,\'Microsoft JhengHei\',monospace;text-transform:uppercase;">' +
         escapeHtml(caption) + '</div>'
       : '';
     return '<div style="max-width:900px;margin:0 auto;">\n  ' + xml + cap + '\n</div>';
@@ -383,7 +387,7 @@
     var xml = serializeSvg(svg, true);
 
     var cap = opts.caption
-      ? '\n  <div style="font-size:12px;color:#666;text-align:center;margin-top:6px;">' +
+      ? '\n  <div style="font-size:12px;color:#666;text-align:center;margin-top:6px;font-family:Consolas,\'Microsoft JhengHei\',monospace;text-transform:uppercase;">' +
         escapeHtml(opts.caption) + '</div>'
       : '';
 
@@ -391,8 +395,9 @@
     lines.push('<div id="' + uid + '" style="max-width:900px;margin:0 auto;position:relative;">');
     lines.push('  ' + xml);
     lines.push('  <div data-tip style="position:absolute;pointer-events:none;opacity:0;transition:opacity .12s;' +
-               'background:#111;color:#fff;font-size:12px;line-height:1.5;padding:7px 10px;border-radius:6px;' +
-               'white-space:nowrap;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.18);"></div>');
+               'background:#fff;color:#374151;border:0.5px solid #9ca3af;font-size:12px;line-height:1.5;padding:7px 10px;border-radius:4px;' +
+               'font-family:Consolas,\'Microsoft JhengHei\',monospace;text-transform:uppercase;' +
+               'white-space:nowrap;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.10);"></div>');
     lines.push(cap ? cap.replace(/^\n/, '') : '');
     lines.push('</div>');
     lines.push('<script>');
@@ -454,6 +459,7 @@
     var w = parseFloat(vb[2]) || 900, h = parseFloat(vb[3]) || 500;
     clone.setAttribute('width', w);
     clone.setAttribute('height', h);
+    clone.setAttribute('style', (clone.getAttribute('style') || '') + ';' + TEXT_CSS);
     var xml = new XMLSerializer().serializeToString(clone);
     var url = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }));
     var img = new Image();
@@ -685,6 +691,7 @@
     round: round,
     fmt: fmt,
     escapeHtml: escapeHtml,
+    FONT: FONT, AXIS: AXIS, GRID: GRID, TEXT: TEXT,
     textWidth: textWidth,
     truncateToWidth: truncateToWidth,
     PALETTE: PALETTE,

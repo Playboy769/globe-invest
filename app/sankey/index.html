@@ -14,7 +14,7 @@
     html, body { height: 100%; margin: 0; }
     body {
       display: flex; flex-direction: column;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-family: Consolas, "Microsoft JhengHei", monospace;
       color: var(--c-ink); background: var(--c-canvas);
       -webkit-font-smoothing: antialiased;
     }
@@ -50,7 +50,7 @@
     .engine-seg button:first-child { border-radius: 100px 0 0 100px; }
     .engine-seg button:last-child { border-radius: 0 100px 100px 0; border-left: none; }
     .engine-seg button.active { background: #15181a; color: #fff; border-color: #15181a; }
-    #mmdText { flex: 1; min-height: 260px; font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 12px; white-space: pre; }
+    #mmdText { flex: 1; min-height: 260px; font-family: Consolas, "Microsoft JhengHei", monospace; font-size: 12px; white-space: pre; }
     #mmdError { display: none; color: #b3261e; font-size: 12px; white-space: pre-wrap; margin: 6px 0; }
 
     .sidebar {
@@ -113,10 +113,10 @@
     .json-error.show { display: block; }
 
     #jsonPanel { display: flex; flex-direction: column; height: 100%; }
-    #jsonText { flex: 1; width: 100%; font-family: Consolas, monospace; font-size: 11.5px; resize: none; padding: 8px; border: 1px solid #ddd; border-radius: 4px; color: var(--c-ink); }
+    #jsonText { flex: 1; width: 100%; font-family: Consolas, 'Microsoft JhengHei', monospace; font-size: 11.5px; resize: none; padding: 8px; border: 1px solid #ddd; border-radius: 4px; color: var(--c-ink); }
     #jsonText:focus { border-color: var(--c-accent); outline: none; }
     .json-actions { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-    #embedText { height: 140px; font-family: Consolas, monospace; font-size: 11.5px; resize: none; padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 100%; color: var(--c-ink); }
+    #embedText { height: 140px; font-family: Consolas, 'Microsoft JhengHei', monospace; font-size: 11.5px; resize: none; padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 100%; color: var(--c-ink); }
     #embedText:focus { border-color: var(--c-accent); outline: none; }
 
     .toast-container {
@@ -134,7 +134,7 @@
     .back-link:hover { color: var(--c-ink); }
     #panel-tools .section { margin-bottom: 22px; }
     #panel-tools .section-title { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--c-sub); margin-bottom: 8px; }
-    #panel-tools textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: Consolas, monospace; font-size: 11.5px; resize: vertical; color: var(--c-ink); }
+    #panel-tools textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: Consolas, 'Microsoft JhengHei', monospace; font-size: 11.5px; resize: vertical; color: var(--c-ink); }
     #panel-tools textarea:focus { border-color: var(--c-ink); outline: none; }
     #panel-tools .btn { padding: 7px 12px; border-radius: 100px; border: 1px solid var(--c-ink); background: var(--c-ink); color: #fff; font-size: 11.5px; cursor: pointer; font-family: inherit; }
     #panel-tools .btn.ghost { background: #fff; color: var(--c-ink); }
@@ -608,8 +608,8 @@
       svg.call(zoomBehavior);
 
       tooltipEl = document.createElement("div");
-      tooltipEl.style.cssText = "position:absolute;pointer-events:none;background:#fff;border:1px solid #ddd;" +
-        "border-radius:4px;padding:6px 10px;font:12px -apple-system,'Segoe UI','Microsoft JhengHei',sans-serif;color:#0a0a0a;" +
+      tooltipEl.style.cssText = "position:absolute;pointer-events:none;background:#fff;border:0.5px solid #9ca3af;" +
+        "border-radius:4px;padding:6px 10px;font:12px Consolas,'Microsoft JhengHei',monospace;text-transform:uppercase;color:#374151;" +
         "box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;z-index:10;white-space:pre-line;";
       container.appendChild(tooltipEl);
 
@@ -664,8 +664,8 @@
     function applySelectionMarks() {
       if (currentNodesSel) {
         currentNodesSel.select("rect")
-          .attr("stroke", function (d) { return d.id === selectedNodeId ? "#0a0a0a" : null; })
-          .attr("stroke-width", function (d) { return d.id === selectedNodeId ? 1.5 : null; });
+          .attr("stroke", function (d) { return d.id === selectedNodeId ? "#6b7280" : null; })
+          .attr("stroke-width", function (d) { return d.id === selectedNodeId ? 1 : null; });
       }
       if (currentLinksSel) {
         currentLinksSel.attr("stroke-opacity", function (l) { return l.idx === selectedLinkIdx ? 0.7 : 0.38; });
@@ -802,12 +802,13 @@
           .attr("y", function (d) { return d._labelY; })
           .attr("text-anchor", function (d) { return d.x0 < w / 2 ? "start" : "end"; })
           .attr("dominant-baseline", "middle")
-          .style("font", "500 " + FONT_SIZE + "px -apple-system, 'Segoe UI', 'Microsoft JhengHei', sans-serif")
+          .style("font", "400 " + FONT_SIZE + "px Consolas, 'Microsoft JhengHei', monospace")
+          .style("text-transform", "uppercase")
           .style("paint-order", "stroke")
           .style("stroke", "#fff")
           .style("stroke-width", "3px")
           .style("stroke-linejoin", "round")
-          .attr("fill", "#333")
+          .attr("fill", "#374151")
           .text(function (d) { return d.label; });
 
         currentNodesSel = nodeSel;
@@ -1299,7 +1300,7 @@
       var id = "sankeyEmbed_" + Math.random().toString(36).slice(2, 9);
       var dataJson = JSON.stringify({ nodes: data.nodes, links: data.links });
       var lines = [];
-      lines.push('<div id="' + id + '" style="width:100%;height:520px;background:#fff;border:1px solid #eee;border-radius:6px;position:relative;"></div>');
+      lines.push('<div id="' + id + '" style="width:100%;height:520px;background:#fff;border:0.5px solid #9ca3af;border-radius:6px;position:relative;"></div>');
       lines.push("<script>");
       lines.push("(function(){");
       lines.push("  var DATA = " + dataJson + ";");
@@ -1309,7 +1310,7 @@
       lines.push('    var svg = d3.select(container).append("svg").attr("width","100%").attr("height","100%").style("display","block");');
       lines.push('    var gMain = svg.append("g");');
       lines.push('    var tooltip = document.createElement("div");');
-      lines.push("    tooltip.style.cssText = \"position:absolute;pointer-events:none;background:#fff;border:1px solid #ddd;border-radius:4px;padding:6px 10px;font:12px -apple-system,'Segoe UI','Microsoft JhengHei',sans-serif;color:#0a0a0a;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;z-index:10;white-space:pre-line;\";");
+      lines.push("    tooltip.style.cssText = \"position:absolute;pointer-events:none;background:#fff;border:0.5px solid #9ca3af;border-radius:4px;padding:6px 10px;font:12px Consolas,'Microsoft JhengHei',monospace;text-transform:uppercase;color:#374151;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;z-index:10;white-space:pre-line;\";");
       lines.push("    container.appendChild(tooltip);");
       lines.push("    function showTooltip(event, text){");
       lines.push("      var rect = container.getBoundingClientRect();");
@@ -1388,12 +1389,13 @@
       lines.push('          .attr("y", function(d){ return d._labelY; })');
       lines.push('          .attr("text-anchor", function(d){ return d.x0 < w/2 ? "start" : "end"; })');
       lines.push('          .attr("dominant-baseline", "middle")');
-      lines.push('          .style("font", "500 " + fontSize + "px -apple-system, \'Segoe UI\', \'Microsoft JhengHei\', sans-serif")');
+      lines.push('          .style("font", "400 " + fontSize + "px Consolas, \'Microsoft JhengHei\', monospace")');
+      lines.push('          .style("text-transform", "uppercase")');
       lines.push('          .style("paint-order", "stroke")');
       lines.push('          .style("stroke", "#fff")');
       lines.push('          .style("stroke-width", "3px")');
       lines.push('          .style("stroke-linejoin", "round")');
-      lines.push('          .attr("fill", "#333")');
+      lines.push('          .attr("fill", "#374151")');
       lines.push('          .text(function(d){ return d.label; });');
       lines.push("        var connectedMap = {};");
       lines.push("        graph.links.forEach(function(l){");
@@ -1587,7 +1589,8 @@
         '  theme: "base"',
         "  themeVariables:",
         '    background: "#ffffff"',
-        '    fontFamily: "Noto Sans TC, Microsoft JhengHei, PingFang TC, sans-serif"',
+        '    fontFamily: "Consolas, Microsoft JhengHei, monospace"',
+        '  themeCSS: "text, tspan { text-transform: uppercase; font-weight: 400 !important; }"',
         "  sankey:",
         "    width: 900",
         "    height: 520",
