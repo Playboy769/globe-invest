@@ -14,6 +14,22 @@ const DATA_DIR = '/data';
 // exact same '/app' in the container while also working from a local checkout.
 const APP_DIR = path.join(__dirname, 'app');
 
+// Tools taken offline 2026-12-23. Their files stay in app/ on purpose; to bring one back,
+// delete its line here and restore its Works card (see archive/retired-tools.md in the
+// Claudecode repo). /api/high-price/* is NOT listed: /warning still depends on it.
+const RETIRED_PATHS = [
+  '/brownian',
+  '/earnings-quiz',
+  '/high-price',
+  '/options-strategies',
+  '/volsurface',
+  '/api/volsurface',
+];
+function isRetired(urlPath) {
+  const p = path.posix.normalize(urlPath);
+  return RETIRED_PATHS.some((r) => p === r || p.startsWith(r + '/'));
+}
+
 // ── Auth (cross-domain login system — see auth.js for the shared token format) ──
 // OutsideFramework is the only service that talks to Google; this service just verifies
 // tokens it mints and keeps its own short-lived local session once verified once.
@@ -787,6 +803,11 @@ const server = http.createServer(async (req, res) => {
   // around, so a new route added later is gated by default. ──
   const gatePath = req.url.split('?')[0];
   if (gatePath === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok'); return; }
+  if (isRetired(gatePath)) {
+    res.writeHead(410, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' });
+    res.end('此工具已下架。');
+    return;
+  }
   const isPublicPath = gatePath.startsWith('/research/') ||
     gatePath === '/warning' || gatePath === '/warning/' ||
     gatePath === '/high-price' || gatePath === '/high-price/' ||
