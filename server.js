@@ -1490,7 +1490,8 @@ const server = http.createServer(async (req, res) => {
   else if (url === '/agentic-ai' || url === '/agentic-ai/') fp = path.join(APP_DIR, 'agentic-ai', 'index.html');
   else if (url === '/options-strategies' || url === '/options-strategies/') fp = path.join(APP_DIR, 'options-strategies', 'index.html');
   else if (url === '/aircraft-field-guide' || url === '/aircraft-field-guide/') fp = path.join(APP_DIR, 'aircraft-field-guide', 'index.html');
-  else if (url === '/market-weather' || url === '/market-weather/') fp = path.join(APP_DIR, 'market-weather', 'index.html');
+  // 2026-12-23 下架（移入事件連結本），頁面檔保留在 app/market-weather/；要恢復就取消註解。
+  // else if (url === '/market-weather' || url === '/market-weather/') fp = path.join(APP_DIR, 'market-weather', 'index.html');
   // Unlike the other single-file apps this one fetches siblings by relative URL,
   // so it must be served from a trailing-slash path or those resolve to root.
   // Keep the query: the Works page arrives with ?auth=<handoff token>, and
